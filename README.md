@@ -33,9 +33,9 @@ const salable = new Salable('your-api-key');
 
 > Your API key is sent as a `Bearer` token on every request. Keep it secure and out of version control.
 
-The default version is `v1`, the release pin. Every request sends that value on the `version` header, and the client reports it on `apiVersion`. Moving the pin is a new release.
+The default version is `v1`, sent in the `version` header on every request and exposed as `apiVersion` on the client. This default is stable and it won't change unless you upgrade the SDK.
 
-Pass `version` with the version string you want. The client sends that string on the `version` header of every request. The server answers with that version's routes, or falls back to any version it determines to be stable when the version is unknown or not yet live. The same call works for any later version identifier. No SDK change is required when a new version ships.
+To use a different version, pass the `version` property on initialization. The client sends that string in the `version` header on every request, and the server responds with that version's routes. To use newer versions of the Salable API you do not need to upgrade the version of the SDK, simply provide the latest version number of the Salable API to the `version` property.
 
 ```typescript
 const salable = new Salable({
@@ -45,7 +45,7 @@ const salable = new Salable({
 // e.g. v1, v2, v3, or any version the server supports
 ```
 
-Before you switch, read the OpenAPI description for the version you are passing. The published spec is `https://salable.app/openapi.yaml`. Use that spec, or the spec for a later version once it is published, and confirm the routes and behaviour match what you need.
+Before switching versions, make sure to check the OpenAPI spec for the version you're passing to confirm its routes and behaviour: `https://salable.app/openapi.yaml`.
 
 ---
 
