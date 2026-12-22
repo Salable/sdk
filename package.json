@@ -10,10 +10,10 @@
     "url": "https://github.com/Salable/sdk"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "npm run build && node --test test/*.test.cjs",
     "build": "rollup -c",
     "preversion": "npm run build",
-    "generate:sdk": "kiota generate --openapi ./openapi.yaml -o ./src/sdk --language typescript --class-name Salable --clean-output"
+    "generate:sdk": "./scripts/generate.sh"
   },
   "author": "Salable",
   "license": "ISC",
@@ -24,12 +24,12 @@
     "access": "public"
   },
   "dependencies": {
-    "@microsoft/kiota-abstractions": "1.0.0-preview.107",
-    "@microsoft/kiota-http-fetchlibrary": "1.0.0-preview.107",
-    "@microsoft/kiota-serialization-form": "1.0.0-preview.107",
-    "@microsoft/kiota-serialization-json": "1.0.0-preview.107",
-    "@microsoft/kiota-serialization-multipart": "1.0.0-preview.107",
-    "@microsoft/kiota-serialization-text": "1.0.0-preview.107",
+    "@microsoft/kiota-abstractions": "1.0.0-preview.116",
+    "@microsoft/kiota-http-fetchlibrary": "1.0.0-preview.116",
+    "@microsoft/kiota-serialization-form": "1.0.0-preview.116",
+    "@microsoft/kiota-serialization-json": "1.0.0-preview.116",
+    "@microsoft/kiota-serialization-multipart": "1.0.0-preview.116",
+    "@microsoft/kiota-serialization-text": "1.0.0-preview.116",
     "@rollup/plugin-commonjs": "28.0.0",
     "@rollup/plugin-json": "6.1.0",
     "@rollup/plugin-node-resolve": "15.0.1",
