@@ -7,3 +7,5 @@ src/sdk
 .nvmrc
 playground.ts
 openapi.yaml
+specs/
+pinned-specs/

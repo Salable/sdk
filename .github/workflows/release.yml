@@ -1,24 +1,58 @@
 name: Release SDK
 
+# The same shape in every Salable SDK: generate from the published specs, test, then
+# let semantic-release cut the version. Only the toolchain and the registry differ.
 on:
   push:
-    branches: [main]
+    branches: [main, beta]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
+  # One download per run. The test matrix and the release job both generate from
+  # these files, so the client that is published is the client that was tested.
+  specs:
+    name: Fetch specs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Fetch the published specs
+        run: ./scripts/fetch-specs.sh pinned-specs
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: specs
+          path: pinned-specs/
+          if-no-files-found: error
+
+  # Every supported language version, exactly as on a pull request. Most releases are
+  # triggered by the API pipeline and never pass through a pull request.
+  test:
+    name: Test
+    needs: specs
+    uses: ./.github/workflows/pr.yml
+    with:
+      specs-artifact: specs
+
   release:
     name: Release
+    needs: [specs, test]
     runs-on: ubuntu-latest
     permissions:
-      id-token: write
       contents: write
+      id-token: write
       issues: write
+      pull-requests: write
     outputs:
       version: ${{ steps.release.outputs.version }}
     steps:
-      - uses: microsoft/setup-kiota@v0.6.1
-        with:
-          version: 'v1.35.0'
       - name: Generate token
         id: generate_token
         uses: actions/create-github-app-token@v3
@@ -31,21 +65,37 @@ jobs:
           fetch-depth: 0
           token: ${{ steps.generate_token.outputs.token }}
 
+      - uses: microsoft/setup-kiota@v0.6.1
+        with:
+          version: "v1.40.0"
+
       - uses: actions/setup-node@v6
         with:
-          node-version: '24'
+          node-version: "24"
+          cache: npm
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Fetch OpenAPI spec
+      - name: Download the specs fetched for this release
+        uses: actions/download-artifact@v8
+        with:
+          name: specs
+          path: pinned-specs
+
+      - name: Pin the specs
         run: |
-          curl -L --fail \
-            https://salable.app/openapi.yaml \
-            -o openapi.yaml
+          for spec in pinned-specs/*.yaml; do
+            version="$(basename "$spec" .yaml)"
+            echo "SALABLE_SPEC_V${version#v}=$PWD/$spec" >> "$GITHUB_ENV"
+            echo "$version: $(shasum -a 256 "$spec" | cut -d' ' -f1)"
+          done
 
       - name: Generate SDK with Kiota
-        run: npm run generate:sdk
+        run: ./scripts/generate.sh
+
+      - name: Test
+        run: npm test
 
       - name: Commit for semantic release
         if: github.event_name == 'workflow_dispatch'
