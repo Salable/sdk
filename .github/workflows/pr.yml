@@ -57,5 +57,5 @@ jobs:
       - name: Test
         run: npm test
 
-      - name: Build package
+      - name: List package contents
         run: npm pack --dry-run
